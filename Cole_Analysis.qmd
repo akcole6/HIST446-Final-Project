@@ -1,0 +1,746 @@
+---
+title: "HIST 446 The Past as Data: Final Project Analysis"
+subtitle: "Student: Ava Cole"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-copy: true
+    embed-resources: true
+execute:
+  warning: false
+  cache: false
+---
+
+## Getting Started (December 3, 2026)
+
+Ava,
+
+You told me you'd rather study how the people in Cook County's asylum were treated, and how their mental illness was talked about, than the Board's financial language. Your sources can support that. The 1886 State report on the asylum at Dunning has whole sections on food, clothing, and "Restraint and Abuse." It includes testimony about strait-jackets and a patient's suicide, and a former patient's account of what she saw. The County Board's *Proceedings* almost never discuss any of this. That difference is something you can measure with word frequency, the method you wanted to use.
+
+This file compares **three voices** writing about the same asylum in the same years:
+
+1.  **The County Board**: the *Proceedings* of the Board of Commissioners of Cook County, 1886–87, the pages that mention the asylum.
+2.  **The State Commissioners**: their *Special Report* on the Cook County Hospital for the Insane, presented to the governor on January 28, 1886.
+3.  **Dr. James G. Kiernan**: "County Provision for the Insane," the paper he read to the Chicago Medical Society on October 19, 1885. Kiernan had been the asylum's medical superintendent, and his paper is what started the State investigation.
+
+A question this file lets you test:
+
+**When the County Board, the State Commissioners, and Dr. Kiernan wrote about the people held in the asylum at Dunning in 1885–87, did they write about their care, their control, their living conditions, or their cost?**
+
+Cost is still one of the four. Your earlier argument, and the anti-corruption context of the investigation and the 1887 "boodle" trials, continue to be part of the project. What changes is that cost is now one way of writing about the people inside, compared with the others.
+
+Main outputs from this file:
+
+1.  **One table of all three voices**, with a word count for each.
+2.  **Four vocabularies** (care, control, living conditions, cost) counted per 1,000 words in each voice, and a chart comparing them.
+3.  **Passages** where each voice uses the words that matter to you, to read and quote.
+4.  **The names they used** for the people inside (patient, inmate, pauper, lunatic, "the insane"), compared across the voices.
+5.  **The words near "patients"** in each voice: when each one wrote about patients, what did it write about them?
+6.  **The words that set each voice apart** (TF-IDF).
+7.  Optional: **a timeline** of your sources, as the frame for your exhibit.
+
+### Your sources
+
+This file reads the same raw files as your workspace (Section 2 explains how). If you've already run Sections 3–5 of your workspace, it reads the page table you saved there (`data/cole/proceedings-pages.csv`). If you haven't, it builds the pages itself. Either way, you can start here.
+
+| Source | File | Where to put it |
+|------------------------|------------------------|------------------------|
+| *Journal of the Proceedings of the Board of Commissioners of Cook County*, 1886–87 ([HathiTrust](https://babel.hathitrust.org/cgi/pt?id=mdp.39015073344494)) | The `.zip` file of pages I sent you before | `data/cole/raw/` |
+| State Commissioners of Public Charities, *Special Report of an Investigation of the Management of the Cook County Hospital for the Insane* (Springfield, 1886) ([National Library of Medicine](http://resource.nlm.nih.gov/0013071)) | `state-report-1886.txt`, which I sent you before | `data/cole/raw/` |
+| James G. Kiernan, "County Provision for the Insane," *Chicago Medical Journal and Examiner* 51, no. 5 (November 1885): 424–38 ([PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC9876194/)) | `kiernan-1885.txt`, which I'm sending you now | `data/cole/raw/` |
+
+If you don't include Kiernan's file, everything still runs with only two voices.
+
+**Kiernan's paper is many voices.** About half of it is quotation: the State Board of Charities' reports on insane people in other Illinois counties, a woman physician who worked at the asylum in 1883–84 (Dr. Delia Howe, named in the State report), a woman attendant, Dr. Clevenger, and Chicago newspapers. Some of these are the closest your sources come to an inside view of the wards. They also mean that "Kiernan's" counts include words he chose to quote, not only his own. Read the paper itself (I'm sending you the PDF too) before you write about his voice.
+
+For close reading only (not counted here): the National Library of Medicine's [*Care and Custody*](https://digitalgallery.nlm.nih.gov/gallery/14/) gallery shows handwritten letters sent in November 1884 to the Citizens' Association of Chicago, which was investigating the asylum a year before the State did. Three letters I ran into when browsing the gallery that might be of interest to you: one is from a physician, one from an engineer's wife, and one from an employee. They're worth a look for your context:
+
+Mrs. A. Schmitt’s letter to the Asylum Investigating Committee, November 13, 1884: superintendent Dr. J. C. Spray threatened her family with a pistol. Wife of an engineer at the asylum.
+
+<https://digitalgallery.nlm.nih.gov/gallery/14/browse/nojspage/370/>
+
+Otto L. Schmidt, M.D.’s letter to the Asylum Investigating Committee, November 14, 1884: “politics was the principle interest of the place… medicine and the care of the patients were decidedly subordinate.”
+
+<https://digitalgallery.nlm.nih.gov/gallery/14/browse/nojspage/373/>
+
+Hana Pickard’s letter to the Asylum Investigating Committee, November 14, 1884: employee at the Cook County Asylum outlines abuses she experienced while working there in the 1880s.
+
+<https://digitalgallery.nlm.nih.gov/gallery/14/browse/nojspage/372/>
+
+### A note on historical language
+
+Your sources call the people in the asylum "insane," "lunatics," "paupers," and "inmates." Those words are part of what you're studying, so continue to quote them as the sources' words, in quotation marks, and use your own terms (e.g., "the people held at Dunning," "patients") in your own voice. The State report names some patients and witnesses. They died long ago and the report is public.
+
+## 0. Your project folders
+
+This file uses the same folders as your workspace: it reads from `data/cole/raw/` and saves to `data/cole/` and `output/cole/`. It adds:
+
+- `data/cole/voice-word-lists.csv`: your four vocabularies (Part 3).
+- `data/cole/voice-rates.csv`: the counts per 1,000 words (Part 3).
+- `data/cole/passages-*.csv`: passages you save to read and quote (Part 4).
+- Charts in `output/cole/`.
+
+All of these can be committed. `data/cole/raw/` and `data/cole/pages/` stay off GitHub, as before.
+
+## 1. Packages and settings
+
+This file uses the same packages as your workspace, so there's nothing new to install. If you haven't installed them yet, run this once in your console:
+
+``` r
+install.packages(c("readr", "dplyr", "tidyr", "stringr", "ggplot2", "tidytext"))
+```
+
+If you're returning to this file at a later time, start here.
+
+```{r}
+#| label: setup
+
+library(readr)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(tidytext)
+
+# ---- settings ----
+datadir <- "data/cole"                     # your datasets
+rawdir  <- file.path(datadir, "raw")       # the files I sent you
+pagedir <- file.path(datadir, "pages")     # one text file per page of the Proceedings
+outdir  <- "output/cole"                   # your charts
+
+pages_file   <- file.path(datadir, "proceedings-pages.csv")    # made by your workspace, or by Part 2 below
+state_file   <- file.path(rawdir, "state-report-1886.txt")
+kiernan_file <- file.path(rawdir, "kiernan-1885.txt")
+
+dir.create(pagedir, recursive = TRUE, showWarnings = FALSE)
+dir.create(outdir,  recursive = TRUE, showWarnings = FALSE)
+
+file.exists(state_file)     # should say TRUE
+file.exists(kiernan_file)   # TRUE once you've saved Kiernan's paper
+```
+
+## 2. The three voices
+
+### The County Board
+
+If you've run your workspace, the page table is already saved, and this chunk reads it. If not, it does what Sections 3–5 of your workspace do, in short: unzip the pages, read each page into a row, and rejoin words split across lines.
+
+```{r}
+#| label: proceedings
+
+if (file.exists(pages_file)) {
+  pages <- read_csv(pages_file, show_col_types = FALSE) %>%
+    select(seq, clean_text)
+} else {
+  # unzip the pages, the first time only
+  if (length(list.files(pagedir, pattern = "\\.txt$", recursive = TRUE)) == 0) {
+    zip_file <- list.files(rawdir, pattern = "\\.zip$", full.names = TRUE)
+    unzip(zip_file[1], exdir = pagedir)
+  }
+  page_files <- list.files(pagedir, pattern = "\\.txt$", recursive = TRUE, full.names = TRUE)
+
+  pages <- tibble(seq = integer(), clean_text = character())
+  for (file in page_files) {
+    seq_number <- as.integer(str_extract(basename(file), "\\d+(?=\\.txt$)"))   # the scan's number
+    page_text  <- read_file(file) %>%
+      str_replace_all("(\\w)-\\s*\\n\\s*(\\w)", "\\1\\2") %>%                  # rejoin hyphenated words
+      str_squish()                                                              # one space between words
+    pages <- bind_rows(pages, tibble(seq = seq_number, clean_text = page_text))
+  }
+  pages <- pages %>% filter(!is.na(seq)) %>% arrange(seq)
+}
+
+pages <- pages %>% mutate(clean_text = replace_na(clean_text, ""))
+nrow(pages)   # how many pages
+```
+
+The Board's *Proceedings* cover everything the county did: roads, the jail, bills, the courthouse. To compare apples to apples, keep only the pages that mention the asylum. In 1886–87 the Board called it the "Insane Asylum," and the court's office that sent people there the "Insane Department." These are the patterns your workspace uses in Section 6, plus "insane department."
+
+```{r}
+#| label: asylum-pages
+
+asylum_pattern <- regex("insane asylum|hospital for the insane|insane hospital|insane department",
+                        ignore_case = TRUE)
+
+asylum_pages <- pages %>% filter(str_detect(clean_text, asylum_pattern))
+
+nrow(asylum_pages)   # pages that mention the asylum
+```
+
+Many of these pages mention the asylum only in a list of bills or salaries. That's part of how the Board wrote about it, so they stay in.
+
+### The State Commissioners and Dr. Kiernan
+
+Both are single text files. They're cleaned the same way as the pages. If Kiernan's file isn't there, it's skipped.
+
+```{r}
+#| label: other-voices
+
+clean_file <- function(file) {
+  read_file(file) %>%
+    str_replace_all("(\\w)-\\s*\\n\\s*(\\w)", "\\1\\2") %>%   # rejoin hyphenated words
+    str_squish()
+}
+
+voices <- bind_rows(
+  tibble(voice = "County Board, 1886-87", seq = asylum_pages$seq, text = asylum_pages$clean_text),
+  tibble(voice = "State Commissioners, 1886", seq = NA, text = clean_file(state_file))
+)
+
+if (file.exists(kiernan_file)) {
+  voices <- bind_rows(voices,
+                      tibble(voice = "Dr. Kiernan, 1885", seq = NA, text = clean_file(kiernan_file)))
+}
+
+# the order the voices appear in, in every chart
+voice_order <- c("County Board, 1886-87", "State Commissioners, 1886", "Dr. Kiernan, 1885")
+voices <- voices %>% mutate(voice = factor(voice, levels = intersect(voice_order, unique(voice))))
+
+# how many pages per voice
+voices %>% group_by(voice) %>% summarize(pages = n()) 
+```
+
+### Phrases that aren't what they seem
+
+Some words on your lists also appear in phrases that mean something else: a building's "fire escape" isn't a patient escaping, and "cardigan jackets" bought as clothing aren't strait-jackets. Reading passages (Part 4) is how you find these. When you find one, add the phrase to `exclude_phrases`, and it's removed from every text before anything is counted. The list below already includes the ones I found on a first read.
+
+```{r}
+#| label: exclude-phrases
+
+exclude_phrases <- c(
+  "fire escapes?",         # a building's fire escape, not a patient escaping
+  "cardigan jackets?",   # clothing bought for the asylum, not strait-jackets
+  "physicians and surgeons",       # part of a medical college's name
+  "exercise (and do exercise )?the powers?"      
+  # a committee exercising its powers, not patients exercising
+)
+
+exclude_pattern <- regex(paste(exclude_phrases, collapse = "|"), ignore_case = TRUE)
+
+# how many times each voice uses these phrases (they're removed next)
+voices %>%
+  group_by(voice) %>%
+  summarize(phrases_removed = sum(str_count(text, exclude_pattern)))
+
+voices <- voices %>% mutate(text = str_remove_all(text, exclude_pattern))
+```
+
+Report these phrases in your methods section, as you report your word lists.
+
+Split every text into words, and count the words in each voice:
+
+```{r}
+#| label: words
+
+voice_words <- voices %>%
+  mutate(text_id = row_number()) %>%                 # one number per page or file, to keep words in order
+  unnest_tokens(word, text) %>%                      # one row per word, lowercased, no punctuation
+  group_by(text_id) %>%
+  mutate(position = row_number()) %>%                # each word's place in its text (used in Part 6)
+  ungroup()
+
+# how many words per voice
+words_per_voice <- voice_words %>% count(voice, name = "total_words")
+words_per_voice
+```
+
+**Observe.** The Board's pages hold far more words than the two other voices together. That's why every comparison below uses **rates per 1,000 words**, not raw counts. It also means the State report's and Kiernan's rates rest on a few thousand words each, so a word used ten times more or less can move them. Read the passages (Part 4) before you trust a difference.
+
+> 
+
+## 3. Four ways of writing about the people inside
+
+Here you decide **which words count as which kind of writing**. Four starting lists:
+
+- **Care**: treating, curing and looking after the patients.
+- **Control**: restraining, guarding and disciplining them.
+- **Living conditions**: what they ate and wore, illness and death.
+- **Cost**: money, contracts and bills, your earlier financial list.
+
+These are starting points. Add words from your close reading, remove ones that mislead, and write down why. Two warnings:
+
+- **Some words have two meanings.** "Care" can be medical ("care of the sick") or administrative ("in the care of the warden"). "Nurse" can be care, or a line in the County Hospital's pay-roll. Part 4 lets you check.
+- **Hyphenated words are split.** "Strait-jacket" becomes "strait" and "jacket," so the list counts "jacket."
+
+```{r}
+#| label: word-lists
+
+word_lists <- tribble(
+  ~vocabulary,         ~word,
+  "Care",              "care",
+  "Care",              "treatment",
+  "Care",              "treated",
+  "Care",              "cure",
+  "Care",              "cured",
+  "Care",              "recovery",
+  "Care",              "recovered",
+  "Care",              "physician",
+  "Care",              "physicians",
+  "Care",              "nurse",
+  "Care",              "nurses",
+  "Care",              "comfort",
+  "Care",              "exercise",
+  "Care",              "amusement",
+  "Care",              "kindness",
+  "Control",           "restraint",
+  "Control",           "restraints",
+  "Control",           "jacket",
+  "Control",           "jackets",
+  # "attendant(s)" were staff: they appear in pay-rolls as often as in accounts of restraint,
+  # so they're left off this list. Read their passages in Part 4 and decide.
+  "Control",           "wristlets",
+  "Control",           "muffs",
+  "Control",           "handcuffs",
+  "Control",           "discipline",
+  "Control",           "punishment",
+  "Control",           "punished",
+  "Control",           "seclusion",
+  "Control",           "cell",
+  "Control",           "cells",
+  "Control",           "locked",
+  "Control",           "escape",
+  "Control",           "escaped",
+  "Control",           "refractory",
+  "Control",           "abuse",
+  "Living conditions", "food",
+  "Living conditions", "diet",
+  "Living conditions", "clothing",
+  "Living conditions", "bedding",
+  "Living conditions", "cold",
+  "Living conditions", "sick",
+  "Living conditions", "consumption",
+  "Living conditions", "phthisis",
+  "Living conditions", "death",
+  "Living conditions", "deaths",
+  "Living conditions", "died",
+  "Living conditions", "suicide",
+  "Cost",              "cost",
+  "Cost",              "costs",
+  "Cost",              "expense",
+  "Cost",              "expenses",
+  "Cost",              "economy",
+  "Cost",              "waste",
+  "Cost",              "contract",
+  "Cost",              "contracts",
+  "Cost",              "contractor",
+  "Cost",              "bills",
+  "Cost",              "supplies",
+  "Cost",              "salary",
+  "Cost",              "salaries",
+  "Cost",              "appropriation",
+  "Cost",              "dollars"
+)
+
+write_csv(word_lists, file.path(datadir, "voice-word-lists.csv"))   # your lists, saved so readers can see them
+word_lists %>% count(vocabulary)
+```
+
+Count each list in each voice, per 1,000 words. `complete()` gives a 0 to a list a voice never uses, so it still shows on the chart.
+
+```{r}
+#| label: rates
+
+voice_rates <- voice_words %>%
+  inner_join(word_lists, by = "word") %>%                          # keep only words on a list
+  count(voice, vocabulary) %>%
+  complete(voice, vocabulary, fill = list(n = 0)) %>%              # a list a voice never uses gets 0
+  left_join(words_per_voice, by = "voice") %>%
+  mutate(per_1000 = round(1000 * n / total_words, 2))
+
+write_csv(voice_rates, file.path(datadir, "voice-rates.csv"))
+
+voice_rates %>%
+  select(voice, vocabulary, per_1000) %>%
+  pivot_wider(names_from = voice, values_from = per_1000)
+```
+
+```{r}
+#| label: rates-chart
+#| fig-width: 9
+#| fig-height: 5
+
+rates_chart <- ggplot(voice_rates, aes(x = vocabulary, y = per_1000, fill = voice)) +
+  geom_col(position = "dodge") +                                   # bars side by side
+  labs(title = "REPLACE-ME: your claim in one sentence",
+       subtitle = "Words from each list per 1,000 words, in each voice",
+       x = NULL, y = "Per 1,000 words", fill = NULL,
+       caption = str_wrap("Sources: Proceedings of the Board of Commissioners of Cook County, 1886-87 (pages mentioning the asylum); State Commissioners of Public Charities, Special Report (1886); Kiernan, \"County Provision for the Insane\" (1885).", 120)) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggsave(file.path(outdir, "three-voices.png"), rates_chart, width = 9, height = 5, bg = "white")
+rates_chart
+```
+
+Before you read the chart, check which words do the work in each voice. If one word makes up most of a list's count, the chart is about that word:
+
+```{r}
+#| label: top-list-words
+
+voice_words %>%
+  inner_join(word_lists, by = "word") %>%
+  count(voice, vocabulary, word, sort = TRUE) %>%
+  group_by(voice, vocabulary) %>%
+  slice_head(n = 3) %>%
+  ungroup() %>%
+  arrange(voice, vocabulary, desc(n))
+```
+
+**Observe.** Which voice writes most about control? Which writes about cost as much as the Board does? Replace the chart's title with your claim. Then change a few words on your lists and run the chunks again: does the pattern hold?
+
+> 
+
+## 4. Read the counts back into the text
+
+`passages()` finds every use of a word in each voice and returns the text around it, as `keyword_in_context()` does in your workspace. For the Board's pages it also gives the scan number (`seq`), so you can find the printed page on HathiTrust for a citation. Add the sequence number to the end of this URL to check the page scan: `https://babel.hathitrust.org/cgi/pt?id=mdp.39015073344494&seq=`
+
+```{r}
+#| label: passages-function
+
+passages <- function(keyword, window = 100) {
+  pattern <- regex(paste0("\\b(", keyword, ")\\b"), ignore_case = TRUE)   # the keyword as a whole word
+  results <- tibble(voice = character(), seq = integer(),
+                    before = character(), keyword = character(), after = character())
+  for (i in seq_len(nrow(voices))) {
+    text  <- voices$text[i]
+    found <- str_locate_all(text, pattern)[[1]]
+    for (j in seq_len(nrow(found))) {
+      start  <- found[j, "start"]
+      end    <- found[j, "end"]
+      before <- str_sub(text, max(1, start - window), start - 1)          # the text before the keyword
+      after  <- str_sub(text, end + 1, min(str_length(text), end + window))   # the text after it
+      if (start - window > 1) before <- str_remove(before, "^\\S*\\s")         # drop a word cut in half at the start
+      if (end + window < str_length(text)) after <- str_remove(after, "\\s\\S*$") # and at the end
+      results <- bind_rows(results, tibble(voice   = as.character(voices$voice[i]),
+                                           seq     = voices$seq[i],
+                                           before  = before,
+                                           keyword = str_sub(text, start, end),
+                                           after   = after))
+    }
+  }
+  results
+}
+```
+
+Each row is one use of the keyword: the text `before` it, the `keyword` itself as the source spells it, and the text `after` it, in three columns, as in Voyant's Contexts tool. `window` is how many characters to show on each side.
+
+Start with the words of control. A keyword can be a pattern: `"restraints?|jackets?"` finds "restraint," "restraints," "jacket" and "jackets" (`?` means the "s" is optional, and `|` means "or"):
+
+```{r}
+#| label: passages-control
+
+restraint_passages <- passages("restraints?|jackets?")
+restraint_passages %>% count(voice)
+restraint_passages %>% select(voice, before, keyword, after) %>% head(5)
+
+write_excel_csv(restraint_passages, file.path(datadir, "passages-restraint.csv"))
+```
+
+Open `data/cole/passages-restraint.csv` in Excel (or use `View(restraint_passages)` in RStudio) and read every passage. Not every match is what you're looking for. "Cardigan jackets" are already removed (Part 2), but you'll find others. Some are worth a close look, such as a requisition that lists restraints among the asylum's supplies. Then try "attendants?", "suicide," "care," and "economy." Save the ones you want to quote with `write_excel_csv()`, under a name that says what they are.
+
+**Observe.** Who is restraining whom, in each voice? Does the Board ever mention restraint outside a list of supplies or bills? Copy two or three passages you might quote, with their voice and `seq`.
+
+> 
+
+### Check for false positives
+
+A **false positive** is a match that's counted but doesn't mean what your list says: "care of the State" in a funding resolution, a nurse in the County Hospital's pay-roll, a committee's "exercise" of its powers. Every word list has some. What matters is how many, and in which words. You can't read every match, so check a **sample**: for each voice and each list, the three words that do most of the work, and five random passages for each.
+
+The first time this chunk runs, it creates `data/cole/check-passages.csv`. It never overwrites the file, so your marks are safe.
+
+```{r}
+#| label: check-sample
+
+check_file <- file.path(datadir, "check-passages.csv")
+
+# the three words that do most of the work in each list, in each voice
+words_to_check <- voice_words %>%
+  inner_join(word_lists, by = "word") %>%
+  count(voice, vocabulary, word) %>%
+  group_by(voice, vocabulary) %>%
+  slice_max(n, n = 3, with_ties = FALSE) %>%
+  ungroup()
+
+if (!file.exists(check_file)) {
+  set.seed(446)                                   # the same random sample every time you run it
+  check <- tibble()
+  for (i in seq_len(nrow(words_to_check))) {
+    found <- passages(words_to_check$word[i]) %>%
+      filter(voice == as.character(words_to_check$voice[i]))
+    found <- found %>% slice_sample(n = min(5, nrow(found)))
+    check <- bind_rows(check, found %>% mutate(vocabulary = words_to_check$vocabulary[i],
+                                               word       = words_to_check$word[i]))
+  }
+  check %>%
+    mutate(relevant = "") %>%                     # you fill this in: Y or N
+    select(voice, vocabulary, word, seq, before, keyword, after, relevant) %>%
+    write_excel_csv(check_file)
+}
+
+nrow(read_csv(check_file, show_col_types = FALSE))   # how many passages to check
+```
+
+Open `data/cole/check-passages.csv` in Excel. **Before you start marking, write down your rule**, so you apply it the same way to every row. A rule that fits your question:
+
+- **Y** if the passage is about people held as insane (at Dunning, or elsewhere in Kiernan's paper), and the word is used in its list's sense.
+- **N** if it's about another institution (the County Hospital, the jail), another sense of the word, or part of a name.
+
+Type Y or N in the `relevant` column, and save the file as CSV. Then run this chunk:
+
+```{r}
+#| label: check-results
+
+checked <- read_csv(check_file, col_types = cols(.default = "c")) %>%
+  filter(toupper(relevant) %in% c("Y", "N"))
+
+if (nrow(checked) == 0) {
+  message("No passages marked yet: fill in the relevant column of check-passages.csv.")
+} else {
+  checked %>%
+    group_by(voice, vocabulary, word) %>%
+    summarize(checked  = n(),
+              relevant = sum(toupper(relevant) == "Y"),
+              share    = round(relevant / checked, 2),
+              .groups  = "drop") %>%
+    arrange(share)
+}
+```
+
+`share` is the share of checked passages that really meant what the list says. For a word with a low share, you have three choices: remove it from the list, add the misleading phrase to `exclude_phrases` (Part 2), or keep it and say in your writing why. Then run Parts 2 and 3 again. Report your check in your methods section: how many passages you read, your rule, and what you changed. This is what makes your counts trustworthy.
+
+**Observe.** Which words had the most false positives? Does removing them change the pattern in your chart?
+
+> 
+
+## 5. What were they called?
+
+The names officials gave people are evidence: a "patient" is someone to treat, an "inmate" someone held, a "pauper" someone poor. Count each name per 1,000 words in each voice.
+
+"Insane" needs care. Most uses in the *Proceedings* are part of the institution's name ("Insane Asylum"), not a word about people. So the chunk first removes the institution names, and then counts "insane" only where it's left.
+
+```{r}
+#| label: names
+
+names_for_people <- tribble(
+  ~name,          ~pattern,
+  "patient(s)",   "\\bpatients?\\b",
+  "inmate(s)",    "\\binmates?\\b",
+  "pauper(s)",    "\\bpaupers?\\b",
+  "lunatic(s)",   "\\blunatics?\\b",
+  "the insane",   "\\bthe insane\\b|\\binsane (poor|persons?|people|patients?|women|men)\\b"
+)
+
+institution_names <- regex("insane asylum|hospital for the insane|insane hospital|insane department",
+                           ignore_case = TRUE)
+
+voice_texts <- voices %>%
+  group_by(voice) %>%
+  summarize(text = paste(text, collapse = " "), .groups = "drop") %>%
+  mutate(text = str_remove_all(text, institution_names)) %>%      # take out the institution names first
+  left_join(words_per_voice, by = "voice")
+
+name_rates <- tibble()
+for (k in seq_len(nrow(names_for_people))) {
+  name_rates <- bind_rows(name_rates, tibble(
+    voice    = voice_texts$voice,
+    name     = names_for_people$name[k],
+    n        = str_count(voice_texts$text, regex(names_for_people$pattern[k], ignore_case = TRUE)),
+    per_1000 = round(1000 * n / voice_texts$total_words, 2)
+  ))
+}
+
+name_rates %>%
+  select(voice, name, per_1000) %>%
+  pivot_wider(names_from = voice, values_from = per_1000)
+```
+
+```{r}
+#| label: names-chart
+#| fig-width: 9
+#| fig-height: 4.5
+
+names_chart <- ggplot(name_rates, aes(x = name, y = per_1000, fill = voice)) +
+  geom_col(position = "dodge") +
+  labs(title = "What each voice called the people in the asylum",
+       subtitle = "Uses per 1,000 words (institution names removed)",
+       x = NULL, y = "Per 1,000 words", fill = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+names_chart
+ggsave(file.path(outdir, "names-for-people.png"), names_chart, width = 9, height = 4.5, bg = "white")
+```
+
+**Observe.** Who calls them patients, and who calls them inmates or paupers? Use `passages("inmates?")` and `passages("patients?")` to check a few: does the same voice use both words for the same people?
+
+> 
+
+## 6. The words near "patients"
+
+Counting lists tells you how much each voice writes about care or control overall. This part asks something narrower: **when each voice wrote about patients, what did it write about them?**
+
+`words_near()` finds every "patient" or "patients" and collects the words within a few words on each side (a **window**). Then you count those neighbors, leaving out common words like "the" and "of."
+
+```{r}
+#| label: words-near-function
+
+words_near <- function(target_words, window = 10) {
+  neighbors <- tibble()
+  for (id in unique(voice_words$text_id)) {
+    text_words <- voice_words %>% filter(text_id == id)
+    hits <- which(text_words$word %in% target_words)       # where the target words are
+    for (h in hits) {
+      around <- max(1, h - window):min(nrow(text_words), h + window)
+      around <- setdiff(around, h)                         # the neighbors, not the word itself
+      neighbors <- bind_rows(neighbors, text_words[around, ])
+    }
+  }
+  neighbors
+}
+```
+
+This takes a few seconds, because it reads every page:
+
+```{r}
+#| label: near-patients
+
+near_patients <- words_near(c("patient", "patients"), window = 10)
+
+near_patients %>%
+  anti_join(stop_words, by = "word") %>%
+  filter(!str_detect(word, "\\d"), str_length(word) >= 3) %>%
+  count(voice, word, sort = TRUE) %>%
+  group_by(voice) %>%
+  slice_head(n = 15) %>%
+  ungroup()
+```
+
+And which of your four lists the neighbors come from:
+
+```{r}
+#| label: near-patients-lists
+#| fig-width: 9
+#| fig-height: 4.5
+
+near_lists <- near_patients %>%
+  inner_join(word_lists, by = "word") %>%
+  count(voice, vocabulary) %>%
+  group_by(voice) %>%
+  mutate(percent = round(100 * n / sum(n))) %>%    # share of each voice's list words near "patients"
+  ungroup()
+
+near_lists
+
+near_chart <- ggplot(near_lists, aes(x = vocabulary, y = percent, fill = voice)) +
+  geom_col(position = "dodge") +
+  labs(title = "Near the word \"patients\": care, control, conditions or cost?",
+       subtitle = "Share of the list words within 10 words of \"patient(s)\", in each voice",
+       x = NULL, y = "Percent", fill = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+near_chart
+ggsave(file.path(outdir, "near-patients.png"), near_chart, width = 9, height = 4.5, bg = "white")
+```
+
+Check how many neighbors each voice has before you compare percentages: a voice with only a handful can't say much. Try `window = 5` for closer neighbors, and `c("inmate", "inmates")` instead of patients.
+
+**Observe.** When the Board writes "patients," what's nearby: food and bills, or physicians and treatment? And the State Commissioners?
+
+> 
+
+## 7. What sets each voice apart
+
+TF-IDF finds the words that are frequent in one voice and rare in the others. With three voices, it shows what each one talks about that the others don't. (As my Methods Selection comments said, TF-IDF is good at this, and plain counts are better for "how much" questions like Part 3.)
+
+```{r}
+#| label: tfidf
+#| fig-width: 10
+#| fig-height: 5
+
+my_stopwords <- c("county", "cook")   # words every voice uses: add OCR junk you find
+
+distinctive <- voice_words %>%
+  anti_join(stop_words, by = "word") %>%
+  filter(!word %in% my_stopwords, !str_detect(word, "\\d"), str_length(word) >= 3) %>%
+  count(voice, word) %>%
+  bind_tf_idf(word, voice, n) %>%
+  filter(tf_idf > 0) %>%                            # words every voice uses score 0
+  group_by(voice) %>%
+  slice_max(tf_idf, n = 12, with_ties = FALSE) %>%
+  ungroup()
+
+tfidf_chart <- distinctive %>%
+  mutate(word = reorder_within(word, tf_idf, voice)) %>%
+  ggplot(aes(x = tf_idf, y = word)) +
+  geom_col(fill = "grey40") +
+  scale_y_reordered() +
+  facet_wrap(~ voice, scales = "free_y") +
+  labs(title = "Words most distinctive of each voice (TF-IDF)", x = "TF-IDF", y = NULL) +
+  theme_minimal()
+
+tfidf_chart
+ggsave(file.path(outdir, "distinctive-words.png"), tfidf_chart, width = 10, height = 5, bg = "white")
+```
+
+Names of people (Spray, Kiernan, Varnell) will rank high, because each voice names different people. That tells you who each voice is about. If you'd rather see themes, add the names to `my_stopwords` and run it again.
+
+**Observe.** Which distinctive words belong on one of your four lists? Do any suggest a fifth kind of writing (labor? politics?)?
+
+> 
+
+## 8. Optional: a timeline of your sources
+
+Your sources answered one another. A timeline shows that, and it could open your exhibit. Fill in the date of the 1887 "boodle" trials from your reading.
+
+```{r}
+#| label: timeline
+#| fig-width: 10
+#| fig-height: 4
+
+timeline <- tribble(
+  ~date,         ~event,
+  "1884-10-27",  "Letters to the Citizens' Association's asylum committee (Oct.-Nov. 1884)",
+  "1885-10-19",  "Dr. Kiernan reads \"County Provision for the Insane\"",
+  "1885-11-17",  "State Commissioners hear testimony in Chicago (to Nov. 24)",
+  "1886-01-28",  "State report presented to the governor",
+  "1886-12-01",  "The Board's Proceedings, 1886-87 volume",
+  NA,            "\"Boodle\" trials of commissioners and contractors (add the date)"
+) %>%
+  mutate(date   = as.Date(date),
+         height = rep_len(c(0.2, 0.5, 0.8), n()))   # three label heights, in turn, so labels don't overlap
+
+timeline_chart <- ggplot(timeline, aes(x = date, y = 0)) +
+  geom_hline(yintercept = 0, color = "grey70") +
+  geom_segment(aes(xend = date, yend = height), color = "grey70") +
+  geom_point(size = 3) +
+  geom_text(aes(y = height, label = str_wrap(event, 25)), vjust = -0.2, size = 3) +
+  scale_y_continuous(limits = c(-0.1, 1.1)) +
+  scale_x_date(expand = expansion(mult = 0.12)) +                 # room for the labels at both ends
+  labs(title = "Cook County's asylum under investigation, 1884-1887", x = NULL, y = NULL) +
+  theme_minimal() +
+  theme(axis.text.y = element_blank(), panel.grid = element_blank())
+
+timeline_chart
+ggsave(file.path(outdir, "timeline.png"), timeline_chart, width = 10, height = 4, bg = "white")
+```
+
+Events without a date aren't drawn until you fill one in.
+
+## 9. Check your work
+
+- [ ] **Voices.** `words_per_voice` shows every voice you have, and the Board's word count looks like hundreds of pages.
+- [ ] **Lists.** You've read passages (Part 4) for the words that do most of the work in each list, and removed words that mean something else.
+- [ ] **Small texts.** Your writing says that the State report and Kiernan's paper are short, so their rates are rough.
+- [ ] **Quotes.** Every passage you quote has its voice, and for the Board, its printed page number from HathiTrust.
+- [ ] **Commit.** This `.qmd` file, the CSV files in `data/cole/` and the charts in `output/cole/` are committed. `data/cole/raw/` and `data/cole/pages/` are not.
+
+## Thinking like a historian about this comparison
+
+- **Each voice had a job.** The Board ran the county and paid its bills; the State Commissioners were asked to investigate abuses; Kiernan was a psychiatrist making a case for reform after losing his post. Each one's vocabulary follows from its job. A difference in words isn't automatically a difference in attitude toward the people inside.
+- **The investigation was political too.** The State report finds fault with the county's system of government, including the commissioners' influence over who was hired. Kiernan's paper and the 1887 "boodle" trials belong to the same fight. Talk of abuse could be reform politics as well as concern for patients, and often both.
+- **The patients still speak only through others.** Even the testimony in the State report was taken down, summarized and printed by the Commissioners. Your project can show who wrote about the patients and how, but not what the patients thought.
+- **Your lists are an argument.** Report them (`voice-word-lists.csv`) and test whether your claim holds when you change a few words.
+- **Quoted voices.** Kiernan builds his case from other people's words, chosen to persuade the Chicago Medical Society. The State report summarizes testimony. Ask whose words you're counting.
+- **Short texts, rough numbers.** Your rates for the State report and Kiernan rest on a few thousand words each. Treat them as a first comparison, then read.
