@@ -105,11 +105,12 @@ library(tidytext)
 
 # ---- settings ----
 datadir <- "data/cole"                     # your datasets
-rawdir  <- file.path(datadir, "raw")       # the files I sent you
+rawdir  <- file.path(datadir)       # the files I sent you
 pagedir <- file.path(datadir, "pages")     # one text file per page of the Proceedings
 outdir  <- "output/cole"                   # your charts
 
-pages_file   <- file.path(datadir, "proceedings-pages.csv")    # made by your workspace, or by Part 2 below
+pages_file   <- "C:/Users/avaco/OneDrive/Desktop/HIST-446/HIST446-Final-Project/data/cole/proceedings-pages_Cole.csv"
+  #file.path(datadir<- file.path(datadir, "proceedings-pages.Cole.csv") ")    
 state_file   <- file.path(rawdir, "state-report-1886.txt")
 kiernan_file <- file.path(rawdir, "kiernan-1885.txt")
 
@@ -212,9 +213,20 @@ exclude_phrases <- c(
   "fire escapes?",         # a building's fire escape, not a patient escaping
   "cardigan jackets?",   # clothing bought for the asylum, not strait-jackets
   "physicians and surgeons",       # part of a medical college's name
-  "exercise (and do exercise )?the powers?"      
+  "exercise (and do exercise )?the powers?" ,     
   # a committee exercising its powers, not patients exercising
-)
+#prob more to remove laterr
+  "pigs?' head?",
+  "hogs?' head", #same thing
+  "fine-tooth combs?",
+  "grand pacific hotel", #where investigation took place
+  "board of county commissioners",
+  "cook county",
+  "dr. kiernan",
+  "dr. spray",
+  "warden varnell",
+  "illinois" 
+  )
 
 exclude_pattern <- regex(paste(exclude_phrases, collapse = "|"), ignore_case = TRUE)
 
@@ -247,7 +259,14 @@ words_per_voice
 
 **Observe.** The Board's pages hold far more words than the two other voices together. That's why every comparison below uses **rates per 1,000 words**, not raw counts. It also means the State report's and Kiernan's rates rest on a few thousand words each, so a word used ten times more or less can move them. Read the passages (Part 4) before you trust a difference.
 
-> 
+> et
+
+
+
+
+
+
+
 
 ## 3. Four ways of writing about the people inside
 
@@ -283,7 +302,14 @@ word_lists <- tribble(
   "Care",              "exercise",
   "Care",              "amusement",
   "Care",              "kindness",
+  "Care",              "diet",
+  "Care",              "medicine",
+  "Care",             "vegetables",
+  "Care",             "milk",
+  "Care",             "surgical",
+  "Care",              "physician",
   "Control",           "restraint",
+  "Control",           "authority",
   "Control",           "restraints",
   "Control",           "jacket",
   "Control",           "jackets",
@@ -303,6 +329,12 @@ word_lists <- tribble(
   "Control",           "escaped",
   "Control",           "refractory",
   "Control",           "abuse",
+  "Control",           "warden",
+  "Control",           "superintendent",
+  "Control",           "discipline",
+  "Control",           "attendents?",
+  "Control",           "politics",
+  "Control",           "board",
   "Living conditions", "food",
   "Living conditions", "diet",
   "Living conditions", "clothing",
@@ -315,10 +347,21 @@ word_lists <- tribble(
   "Living conditions", "deaths",
   "Living conditions", "died",
   "Living conditions", "suicide",
+  "Living conditions", "filth",
+  "Living conditions", "clean",
+  "Living conditions", "clothing",
+  "Living conditions", "beds?",
+  "Living conditions", "bedding",
+  "Living conditions", "straw",
+  "Living conditions", "scurvy",
+  "Living conditions", "maggots?",
+  "Living conditions", "ventilation",
+  "Living conditions", "heat",
   "Cost",              "cost",
   "Cost",              "costs",
   "Cost",              "expense",
   "Cost",              "expenses",
+  "Cost",              "steal",
   "Cost",              "economy",
   "Cost",              "waste",
   "Cost",              "contract",
@@ -362,7 +405,7 @@ voice_rates %>%
 
 rates_chart <- ggplot(voice_rates, aes(x = vocabulary, y = per_1000, fill = voice)) +
   geom_col(position = "dodge") +                                   # bars side by side
-  labs(title = "REPLACE-ME: your claim in one sentence",
+  labs(title = "Text Analysis of the Cook County Asylum investigations",
        subtitle = "Words from each list per 1,000 words, in each voice",
        x = NULL, y = "Per 1,000 words", fill = NULL,
        caption = str_wrap("Sources: Proceedings of the Board of Commissioners of Cook County, 1886-87 (pages mentioning the asylum); State Commissioners of Public Charities, Special Report (1886); Kiernan, \"County Provision for the Insane\" (1885).", 120)) +

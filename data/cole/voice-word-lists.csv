@@ -1,0 +1,85 @@
+vocabulary,word
+Care,care
+Care,treatment
+Care,treated
+Care,cure
+Care,cured
+Care,recovery
+Care,recovered
+Care,physician
+Care,physicians
+Care,nurse
+Care,nurses
+Care,comfort
+Care,exercise
+Care,amusement
+Care,kindness
+Care,diet
+Care,medicine
+Care,vegetables
+Care,milk
+Care,surgical
+Care,physician
+Control,restraint
+Control,authority
+Control,restraints
+Control,jacket
+Control,jackets
+Control,wristlets
+Control,muffs
+Control,handcuffs
+Control,discipline
+Control,punishment
+Control,punished
+Control,seclusion
+Control,cell
+Control,cells
+Control,locked
+Control,escape
+Control,escaped
+Control,refractory
+Control,abuse
+Control,warden
+Control,superintendent
+Control,discipline
+Control,attendents?
+Control,politics
+Control,board
+Living conditions,food
+Living conditions,diet
+Living conditions,clothing
+Living conditions,bedding
+Living conditions,cold
+Living conditions,sick
+Living conditions,consumption
+Living conditions,phthisis
+Living conditions,death
+Living conditions,deaths
+Living conditions,died
+Living conditions,suicide
+Living conditions,filth
+Living conditions,clean
+Living conditions,clothing
+Living conditions,beds?
+Living conditions,bedding
+Living conditions,straw
+Living conditions,scurvy
+Living conditions,maggots?
+Living conditions,ventilation
+Living conditions,heat
+Cost,cost
+Cost,costs
+Cost,expense
+Cost,expenses
+Cost,steal
+Cost,economy
+Cost,waste
+Cost,contract
+Cost,contracts
+Cost,contractor
+Cost,bills
+Cost,supplies
+Cost,salary
+Cost,salaries
+Cost,appropriation
+Cost,dollars
