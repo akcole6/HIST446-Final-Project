@@ -432,7 +432,11 @@ voice_words %>%
 
 **Observe.** Which voice writes most about control? Which writes about cost as much as the Board does? Replace the chart's title with your claim. Then change a few words on your lists and run the chunks again: does the pattern hold?
 
-> 
+> So far it appears the County Board writes most about "control", but its more administrative than about patient restriction. to them, control is who holds the power and authority to run the institution
+Dr. Kiernan writes about more control in terms of physical restraint and discipline, focusing on the attendents and the abuse over the patients
+>None of them focus on cost as much as the County Board does, with the domination of "Supplies""Bills""contract"
+#Stillneed to change a few words to check the pattern, but I'm confident it will hold
+#also go back and change the title
 
 ## 4. Read the counts back into the text
 
@@ -484,7 +488,7 @@ Open `data/cole/passages-restraint.csv` in Excel (or use `View(restraint_passage
 
 **Observe.** Who is restraining whom, in each voice? Does the Board ever mention restraint outside a list of supplies or bills? Copy two or three passages you might quote, with their voice and `seq`.
 
-> 
+> ##
 
 ### Check for false positives
 
@@ -554,7 +558,9 @@ if (nrow(checked) == 0) {
 
 **Observe.** Which words had the most false positives? Does removing them change the pattern in your chart?
 
-> 
+> The county board by far had the most false positives with physican, milk, and surgical. Physcian was just a line item on the pay roll, milk was just something to buy, and surgical was related to surgical instruments. Superintendent was also an false positive. Removing them makes my pattern stronger.
+
+
 
 ## 5. What were they called?
 
